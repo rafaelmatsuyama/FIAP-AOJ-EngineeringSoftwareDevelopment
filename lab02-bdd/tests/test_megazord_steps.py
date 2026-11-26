@@ -1,27 +1,43 @@
-from pytest_bdd import scenarios, given, when, then, parsers
-from src.calculadoras import CalculadoraDeEnergia
+from typing import Any
 
-# Informa ao pytest-bdd onde está o arquivo de texto (Gherkin)
-scenarios('../features/megazord.feature')
+from pytest_bdd import given, parsers, scenarios, then, when
 
-# GIVEN: O Setup (Estado inicial)
-@given(parsers.parse('que o cliente é tipo "{tipo_cliente}"'), target_fixture="contexto")
-def setup_cliente(tipo_cliente):
-    # Passamos os dados via um dicionário que funciona como a "memória" do teste
-    raise NotImplementedError("Passo não implementado! Siga o roteiro (Passo 3).")
+# Uncomment in Step 3 when wiring the action step:
+# from src.calculators import EnergyCalculator
 
-@given(parsers.parse('a missão será na região "{regiao}"'))
-def setup_regiao(contexto, regiao):
-    raise NotImplementedError("Passo não implementado! Siga o roteiro (Passo 3).")
+# Point pytest-bdd to the Gherkin specification file
+scenarios("../features/megazord.feature")
 
-# WHEN: A Ação do Sistema
-@when(parsers.parse('o Megazord calcular o custo de uma missão de valor {valor_base:d}'))
-def acao_calcular(contexto, valor_base):
-    # DICA: Instancie a CalculadoraDeEnergia aqui, chame o calcular_total
-    # e salve o resultado dentro do "contexto", para que o THEN consiga validar.
-    raise NotImplementedError("Passo não implementado! Siga o roteiro (Passo 3).")
 
-# THEN: A Validação (Asserts)
-@then(parsers.parse('o custo final de energia deve ser {valor_esperado:d}'))
-def checar_resultado(contexto, valor_esperado):
-    raise NotImplementedError("Passo não implementado! Siga o roteiro (Passo 3).")
+# GIVEN: Initial test state setup
+@given(
+    parsers.parse('the customer is of type "{customer_type}"'),
+    target_fixture="context",
+)
+def setup_customer(customer_type: str) -> dict[str, Any]:
+    """Store customer tier inside the shared scenario context."""
+    raise NotImplementedError("Step not implemented! Follow the guide (Step 3).")
+
+
+@given(parsers.parse('the mission is in the "{region}" region'))
+def setup_region(context: dict[str, Any], region: str) -> None:
+    """Attach mission region to the scenario context."""
+    raise NotImplementedError("Step not implemented! Follow the guide (Step 3).")
+
+
+# WHEN: System action under test
+@when(
+    parsers.parse(
+        "the Megazord calculates the cost of a mission worth {base_amount:d}",
+    ),
+)
+def action_calculate(context: dict[str, Any], base_amount: int) -> None:
+    """Invoke EnergyCalculator and store final_cost in context."""
+    raise NotImplementedError("Step not implemented! Follow the guide (Step 3).")
+
+
+# THEN: Behavioral assertion
+@then(parsers.parse("the final energy cost should be {expected_amount:d}"))
+def check_result(context: dict[str, Any], expected_amount: int) -> None:
+    """Assert that computed final_cost matches expected_amount."""
+    raise NotImplementedError("Step not implemented! Follow the guide (Step 3).")

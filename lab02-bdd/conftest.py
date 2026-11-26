@@ -1,1 +1,1 @@
-# Conftest vazio para forçar o Pytest a adicionar a raiz do projeto ao PYTHONPATH
+# Empty conftest to force pytest to add the lab root directory to PYTHONPATH.

@@ -1,69 +1,74 @@
 import uuid
+from typing import Any
+
 
 class ThunderMegazord:
+    """THUNDER MEGAZORD: Legacy God Class mixing domain, policies, and I/O.
+
+    Your mission is to dismantle this Megazord into smaller, specialized
+    components following SOLID principles:
+    - SRP: Validates, computes discounts/shipping, persists, and notifies.
+    - OCP: Adding new discounts or regions requires editing core branches.
+    - DIP: Tightly coupled to concrete console I/O and logging primitives.
     """
-    THUNDER MEGAZORD: Uma classe gigante que faz tudo ao mesmo tempo.
-    Sua missão é desmontar este Megazord em componentes menores e especializados (SOLID).
-    
-    Violações:
-    - SRP: Valida, calcula desconto, calcula frete, salva no banco e envia e-mail.
-    - OCP: Adicionar novos descontos ou regiões exige abrir este peito de metal e soldar novo código.
-    - DIP: Totalmente acoplado a implementações concretas de IO e Log.
-    """
-    
-    def processar_comando_central(self, pedido_data: dict) -> bool:
-        print("--- INICIANDO PROTOCOLO MEGAZORD ---")
-        
-        # 1. Sensores de Validação
-        if not pedido_data.get("itens"):
-            print("[ALERTA] Sistema sem munição (pedido sem itens)")
+
+    def __init__(self, unit_name: str = "MEGAZORD") -> None:
+        self.unit_name = unit_name
+
+    def process_central_command(self, order_data: dict[str, Any]) -> bool:
+        """Process an incoming mission order end to end."""
+        print(f"--- STARTING {self.unit_name} PROTOCOL ---")
+
+        # 1. Validation sensors
+        if not order_data.get("items"):
+            print("[ALERT] System out of ammo (order without items)")
             return False
-            
-        # 2. Núcleo de Desconto (OCP Nightmare)
-        valor_total = pedido_data.get("valor_total", 0.0)
-        tipo_cliente = pedido_data.get("tipo_cliente", "comum")
-        
-        if tipo_cliente == "vip":
-            valor_total *= 0.85
-        elif tipo_cliente == "premium":
-            valor_total *= 0.90
+
+        # 2. Discount core (OCP violation)
+        total_amount = float(order_data.get("total_amount", 0.0))
+        customer_type = order_data.get("customer_type", "standard")
+
+        if customer_type == "vip":
+            total_amount *= 0.85
+        elif customer_type == "premium":
+            total_amount *= 0.90
         else:
-            valor_total *= 0.95
-            
-        # 3. Propulsores de Frete (OCP Nightmare)
-        regiao = pedido_data.get("regiao", "sudeste")
-        frete = 0.0
-        if regiao == "norte":
-            frete = 50.0
-        elif regiao == "nordeste":
-            frete = 40.0
-        elif regiao == "sul":
-            frete = 30.0
+            total_amount *= 0.95
+
+        # 3. Shipping thrusters (OCP violation)
+        region = order_data.get("region", "southeast")
+        if region == "north":
+            shipping = 50.0
+        elif region == "northeast":
+            shipping = 40.0
+        elif region == "south":
+            shipping = 30.0
         else:
-            frete = 20.0
-            
-        valor_final = valor_total + frete
-        
-        # 4. Memória de Armazenamento (SRP/DIP Violation)
-        pedido_id = str(uuid.uuid4())[:8]
-        print(f"[LOG] Gravando dados no cristal de memória {pedido_id}...")
-        print(f"[STATUS] Energia Final Requerida: R$ {valor_final:.2f}")
-        
-        # 5. Comunicação Intergaláctica (SRP/DIP Violation)
-        email = pedido_data.get("email")
+            shipping = 20.0
+
+        final_amount = total_amount + shipping
+
+        # 4. Persistence crystal (SRP/DIP violation)
+        order_id = str(uuid.uuid4())[:8]
+        print(f"[LOG] Saving data to memory crystal {order_id}...")
+        print(f"[STATUS] Final Energy Required: $ {final_amount:.2f}")
+
+        # 5. Intergalactic communication (SRP/DIP violation)
+        email = order_data.get("email")
         if email:
-            print(f"[SINAL] Enviando telemetria para {email}...")
-            
-        print("--- OPERAÇÃO MEGAZORD CONCLUÍDA ---")
+            print(f"[SIGNAL] Sending telemetry to {email}...")
+
+        print(f"--- {self.unit_name} OPERATION COMPLETED ---")
         return True
+
 
 if __name__ == "__main__":
     megazord = ThunderMegazord()
-    missao = {
-        "itens": ["Espada Thunder", "Escudo"],
-        "valor_total": 5000.0,
-        "tipo_cliente": "vip",
-        "regiao": "norte",
-        "email": "zordon@alameda.com"
+    sample_order = {
+        "items": ["Thunder Sword", "Power Shield"],
+        "total_amount": 5000.0,
+        "customer_type": "vip",
+        "region": "north",
+        "email": "zordon@commandcenter.io",
     }
-    megazord.processar_comando_central(missao)
+    megazord.process_central_command(sample_order)

@@ -21,6 +21,6 @@
 			}
 		}
 	},
-	"postCreateCommand": "pip install --upgrade pip && pip install pytest ruff pytest-bdd tenacity requests responses",
+	"postCreateCommand": "pip install --upgrade pip && pip install -r requirements.txt",
 	"remoteUser": "vscode"
 }

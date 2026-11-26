@@ -1,0 +1,50 @@
+# ==============================================================================
+# FIAP - MBA in Engineering Software Development (AOJ)
+# Official Repository: FIAP-AOJ-EngineeringSoftwareDevelopment
+# ==============================================================================
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Test & Linter Caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets & Environment Variables
+.env
+.env.*
+*credentials*
+*.pem
+*.key
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Temporary Logs & Scratch
+logs/
+*.log
+*.tmp
+*.bak
+.tmp/
+
+# Teaching Guardrails: Instructor Solutions & Answer Keys (Confidential)
+*Gabarito*
+*gabarito*
+*Solution*
+*solution*

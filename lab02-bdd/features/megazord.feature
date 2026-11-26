@@ -1,7 +1,7 @@
-Feature: Cálculo de Energia do Megazord (Descontos e Fretes)
+Feature: Megazord Energy Calculation (Discounts and Shipping)
 
-  Scenario: VIP da região Sul pede equipamentos pesados
-    Given que o cliente é tipo "vip"
-    And a missão será na região "sul"
-    When o Megazord calcular o custo de uma missão de valor 100
-    Then o custo final de energia deve ser 115
+  Scenario: VIP customer from the South region requests heavy equipment
+    Given the customer is of type "vip"
+    And the mission is in the "south" region
+    When the Megazord calculates the cost of a mission worth 100
+    Then the final energy cost should be 115

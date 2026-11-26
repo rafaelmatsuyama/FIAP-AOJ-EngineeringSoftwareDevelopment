@@ -1,38 +1,41 @@
-import pytest
 from thundermegazord import ThunderMegazord
 
-def test_processamento_com_sucesso():
-    megazord = ThunderMegazord()
-    missao = {
-        "itens": ["Item 1"],
-        "valor_total": 100.0,
-        "tipo_cliente": "vip",
-        "regiao": "sul",
-        "email": "teste@teste.com"
-    }
-    assert megazord.processar_comando_central(missao) is True
 
-def test_falha_sem_itens():
+def test_order_processing_success() -> None:
     megazord = ThunderMegazord()
-    missao = {
-        "itens": [],
-        "valor_total": 100.0,
-        "tipo_cliente": "vip",
-        "regiao": "sul",
-        "email": "teste@teste.com"
+    order = {
+        "items": ["Item 1"],
+        "total_amount": 100.0,
+        "customer_type": "vip",
+        "region": "south",
+        "email": "test@example.com",
     }
-    assert megazord.processar_comando_central(missao) is False
+    assert megazord.process_central_command(order) is True
 
-def test_calculo_valor_vip_sul():
-    # VIP: 15% de desconto (100 -> 85)
-    # Sul: 30 de frete (85 + 30 = 115)
+
+def test_order_processing_fails_without_items() -> None:
     megazord = ThunderMegazord()
-    missao = {
-        "itens": ["Item 1"],
-        "valor_total": 100.0,
-        "tipo_cliente": "vip",
-        "regiao": "sul"
+    order = {
+        "items": [],
+        "total_amount": 100.0,
+        "customer_type": "vip",
+        "region": "south",
+        "email": "test@example.com",
     }
-    # Como o código usa prints, o teste valida o retorno booleano.
-    # Em um lab avançado, poderíamos capturar o stdout para validar o valor final.
-    assert megazord.processar_comando_central(missao) is True
+    assert megazord.process_central_command(order) is False
+
+
+def test_vip_south_order_calculation(capsys) -> None:
+    # VIP: 15% discount (100 -> 85) + South shipping: 30 (85 + 30 = 115.00)
+    megazord = ThunderMegazord()
+    order = {
+        "items": ["Item 1"],
+        "total_amount": 100.0,
+        "customer_type": "vip",
+        "region": "south",
+    }
+    result = megazord.process_central_command(order)
+    captured = capsys.readouterr()
+
+    assert result is True
+    assert "$ 115.00" in captured.out

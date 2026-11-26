@@ -1,1 +1,1 @@
-# Arquivo de inicialização do pacote.
+# Package initialization file.
