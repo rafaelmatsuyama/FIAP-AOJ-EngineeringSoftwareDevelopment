@@ -2,7 +2,7 @@
 
 **Curso / Disciplina:** MBA em Engenharia de Software (AOJ) — Engineering Software Development (ESD)  
 **Ambiente:** GitHub Codespaces (Linux DevContainer) ou Local (Python 3.11+)  
-**Linguagem / Stack:** Python 3.11+ / `pytest-bdd` / Gherkin / `ruff` / SAGA Pattern  
+**Linguagem / Stack:** Python 3.11+ / `pytest-bdd` / Gherkin / SAGA Pattern  
 **Duração Estimada:** 30 minutos (20 min Missão + 10 min Masterclass)
 
 ---
@@ -17,7 +17,7 @@ Ao final deste laboratório, você será capaz de:
 1. Diagnosticar falhas parciais e inconsistências distribuídas em fluxos multi-serviço.
 2. Implementar uma **Transação Compensatória** orquestrada tratando explicitamente `InventoryUnavailableError`.
 3. Tratar o cenário crítico de **falha dupla** (quando até o estorno falha — *Dead Letter Queue* / intervenção manual).
-4. Validar a consistência eventual com **`pytest`** (`pytest-bdd`) e **`ruff`**.
+4. Validar a consistência eventual com **`pytest`** (`pytest-bdd`).
 
 **Critério de Sucesso:** Executar `pytest test_saga.py -v` e obter **100% de sucesso (1 passed)** garantindo o status final `"CANCELLED_WITH_REFUND"`.
 
@@ -58,30 +58,50 @@ AssertionError: Expected CANCELLED_WITH_REFUND but got UNHANDLED_ERROR
 
 ### Passo 2: Implementando a Orquestração Compensatória (`SagaOrchestrator`)
 
-1. Abra [`saga_service.py`](saga_service.py) e refatore o método `SagaOrchestrator.process_full_order`:
-   * Execute `self.payment_api.charge(order_id, amount)` normalmente (se este primeiro passo falhar, nada foi cobrado ainda).
-   * Envolva `self.inventory_api.reserve(order_id, product_id)` em um bloco `try / except InventoryUnavailableError as exc:`.
-   * Se a reserva passar, retorne `{"status": "FULL_SUCCESS"}`.
-   * No bloco `except InventoryUnavailableError`:
-     * Registre o erro no log e dispare a ação compensatória `refund_result = self.payment_api.refund(order_id, amount)`.
-     * Se `refund_result["status"] == "REFUNDED"`, retorne:
-       ```python
-       {"status": "CANCELLED_WITH_REFUND", "reason": "Out of stock"}
-       ```
-     * Caso contrário (falha dupla no estorno), retorne:
-       ```python
-       {"status": "FATAL_INCONSISTENCY", "reason": "Refund failed"}
-       ```
+1. Abra [`saga_service.py`](saga_service.py) e substitua o método `process_full_order` dentro de `SagaOrchestrator` para capturar `InventoryUnavailableError` e acionar o estorno compensatório:
+
+```python
+    def process_full_order(
+        self,
+        order_id: str,
+        amount: float,
+        product_id: str,
+    ) -> dict[str, str]:
+        """Execute payment and inventory steps with compensating refund."""
+        print(f"\n[SAGA] Starting processing for order {order_id}...")
+
+        # Step 1: Charge customer (if this fails, nothing was charged yet)
+        self.payment_api.charge(order_id, amount)
+
+        # Step 2: Attempt inventory reservation with compensating rollback
+        try:
+            self.inventory_api.reserve(order_id, product_id)
+            return {"status": "FULL_SUCCESS"}
+        except InventoryUnavailableError as exc:
+            print(f"[SAGA] Critical inventory failure detected: {exc}")
+            print("[SAGA] Starting Compensating Transaction (Refund)...")
+            refund_result = self.payment_api.refund(order_id, amount)
+
+            if refund_result["status"] == "REFUNDED":
+                return {
+                    "status": "CANCELLED_WITH_REFUND",
+                    "reason": "Out of stock",
+                }
+            # Worst-case scenario: refund also failed (requires DLQ/alerting)
+            return {
+                "status": "FATAL_INCONSISTENCY",
+                "reason": "Refund failed",
+            }
+```
 
 ---
 
-### Passo 3: Validação Final (Estado *Green* & Linter)
+### Passo 3: Validação Final (Estado *Green*)
 
-Execute os testes BDD e o linter:
+Execute os testes BDD:
 
 ```bash
 pytest test_saga.py -v
-ruff check .
 ```
 
 #### Saída Esperada no Terminal:
@@ -89,7 +109,6 @@ ruff check .
 test_saga.py::test_saga_compensation PASSED                              [100%]
 
 1 passed in 0.03s
-All checks passed!
 ```
 
 ---

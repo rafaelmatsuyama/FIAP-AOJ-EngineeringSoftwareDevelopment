@@ -2,7 +2,7 @@
 
 **Course / Track:** MBA in Software Engineering (AOJ) — Engineering Software Development (ESD)  
 **Environment:** GitHub Codespaces (Linux DevContainer) or Local (Python 3.11+)  
-**Language / Stack:** Python 3.11+ / `tenacity` / `requests` / `responses` / `pytest-bdd` / `ruff`  
+**Language / Stack:** Python 3.11+ / `tenacity` / `requests` / `responses` / `pytest-bdd`  
 **Estimated Duration:** 30 minutes (20 min Mission + 10 min Masterclass)
 
 ---
@@ -17,7 +17,7 @@ By the end of this lab, you will be able to:
 1. Diagnose permissive timeout bottlenecks (`timeout=30`) using deterministic network lag simulation with `responses.add_callback` and `time.sleep()`.
 2. Configure **Timeout Budgets**, **Exponential Backoff Retries**, and **Safe Fallback** using `tenacity` (`@retry`).
 3. Apply the **module-level scope rule** for `retry_error_callback` functions referenced inside class method decorators.
-4. Verify fail-fast SLA compliance (`< 1.0s`) and graceful degradation (`"MANUAL_REVIEW"`) with **`pytest`** and **`ruff`**.
+4. Verify fail-fast SLA compliance (`< 1.0s`) and graceful degradation (`"MANUAL_REVIEW"`) with **`pytest`**.
 
 **Success Criterion:** Run `pytest test_checkout.py -v` and achieve **100% passing tests (1 passed)** in under `1.0s` after implementing the resilience shield.
 
@@ -121,13 +121,12 @@ Before writing code, verify the math behind the `< 1.0s` SLA defined in [`resili
 
 ---
 
-### Step 4: Final Verification (Green State & Linter)
+### Step 4: Final Verification (Green State)
 
-Run the test suite and linter to confirm the **Red -> Green** transition:
+Run the test suite to confirm the **Red -> Green** transition:
 
 ```bash
 pytest test_checkout.py -v
-ruff check .
 ```
 
 #### Expected Terminal Output:
@@ -135,7 +134,6 @@ ruff check .
 test_checkout.py::test_antifraud_resilience PASSED                       [100%]
 
 1 passed in 0.78s
-All checks passed!
 ```
 
 ---

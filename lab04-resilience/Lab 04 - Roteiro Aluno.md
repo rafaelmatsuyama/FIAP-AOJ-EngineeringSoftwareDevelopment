@@ -2,7 +2,7 @@
 
 **Curso / Disciplina:** MBA em Engenharia de Software (AOJ) — Engineering Software Development (ESD)  
 **Ambiente:** GitHub Codespaces (Linux DevContainer) ou Local (Python 3.11+)  
-**Linguagem / Stack:** Python 3.11+ / `tenacity` / `requests` / `responses` / `pytest-bdd` / `ruff`  
+**Linguagem / Stack:** Python 3.11+ / `tenacity` / `requests` / `responses` / `pytest-bdd`  
 **Duração Estimada:** 30 minutos (20 min Missão + 10 min Masterclass)
 
 ---
@@ -17,7 +17,7 @@ Ao final deste laboratório, você será capaz de:
 1. Diagnosticar o impacto de timeouts permissivos (`timeout=30`) usando simulação determinística de latência com `responses.add_callback` e `time.sleep()`.
 2. Configurar **Timeout Budgets**, **Retries com Exponential Backoff** e **Fallback** via `tenacity` (`@retry`).
 3. Aplicar a regra de **escopo global** para funções de `retry_error_callback` em decorators de métodos Python.
-4. Validar o SLA de falha rápida (`< 1.0s`) e degradação graciosa (`"MANUAL_REVIEW"`) com **`pytest`** e **`ruff`**.
+4. Validar o SLA de falha rápida (`< 1.0s`) e degradação graciosa (`"MANUAL_REVIEW"`) com **`pytest`**.
 
 **Critério de Sucesso:** Executar `pytest test_checkout.py -v` e obter **100% de sucesso (1 passed)** em menos de `1.0s` após implementar o escudo de resiliência.
 
@@ -121,13 +121,12 @@ Antes de codificar, faça a conta do SLA exigido pelo cenário em [`resilience.f
 
 ---
 
-### Passo 4: Validação Final (Estado *Green* & Linter)
+### Passo 4: Validação Final (Estado *Green*)
 
-Execute os testes e o linter para comprovar o ciclo *Red -> Green*:
+Execute os testes para comprovar o ciclo *Red -> Green*:
 
 ```bash
 pytest test_checkout.py -v
-ruff check .
 ```
 
 #### Saída Esperada no Terminal:
@@ -135,7 +134,6 @@ ruff check .
 test_checkout.py::test_antifraud_resilience PASSED                       [100%]
 
 1 passed in 0.78s
-All checks passed!
 ```
 
 ---
