@@ -2,7 +2,7 @@
 
 **Course / Track:** MBA in Software Engineering (AOJ) — Engineering Software Development (ESD)  
 **Environment:** GitHub Codespaces (Linux DevContainer) or Local (Python 3.11+)  
-**Language / Stack:** Python 3.11+ / FastAPI / `httpx` / `slowapi` / `pytest` / `ruff`  
+**Language / Stack:** Python 3.11+ / FastAPI / `httpx` / `slowapi` / `pytest`  
 **Estimated Duration:** 30 minutes (20 min Mission + 10 min Masterclass)
 
 ---
@@ -17,7 +17,7 @@ In this laboratory, you will solve two classic edge-layer challenges using an **
 By the end of this lab, you will be able to:
 1. Build a **BFF** aggregator endpoint (`GET /mobile-home`) with parallel async fan-out using `httpx.AsyncClient` (`ASGITransport`) and `asyncio.gather`.
 2. Enforce IP-based **Rate Limiting** (`5/second`) with `slowapi`, returning HTTP `429 Too Many Requests` during burst traffic.
-3. Verify HTTP contracts and edge protection with **`pytest`** (`TestClient`) and **`ruff`**.
+3. Verify HTTP contracts and edge protection with **`pytest`** (`TestClient`).
 
 **Success Criterion:** Run `pytest test_gateway.py -v` and achieve **100% passing tests (4 passed)** with `/mobile-home` returning `200` and `/prices/list` blocking bots with `429`.
 
@@ -123,13 +123,12 @@ async def bff_mobile_home() -> dict[str, object]:
 
 ---
 
-### Step 4: Final Verification (Green State & Linter)
+### Step 4: Final Verification (Green State)
 
-Run the tests and linter:
+Run the tests:
 
 ```bash
 pytest test_gateway.py -v
-ruff check .
 ```
 
 #### Expected Terminal Output:
@@ -140,7 +139,6 @@ test_gateway.py::test_mobile_home_success PASSED                         [ 75%]
 test_gateway.py::test_rate_limit_blocking PASSED                         [100%]
 
 4 passed in 0.45s
-All checks passed!
 ```
 
 *(Optional: to test interactively in a browser, run `uvicorn gateway:app --reload` and open `http://localhost:8000/docs`.)*

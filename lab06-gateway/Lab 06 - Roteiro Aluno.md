@@ -2,7 +2,7 @@
 
 **Curso / Disciplina:** MBA em Engenharia de Software (AOJ) — Engineering Software Development (ESD)  
 **Ambiente:** GitHub Codespaces (Linux DevContainer) ou Local (Python 3.11+)  
-**Linguagem / Stack:** Python 3.11+ / FastAPI / `httpx` / `slowapi` / `pytest` / `ruff`  
+**Linguagem / Stack:** Python 3.11+ / FastAPI / `httpx` / `slowapi` / `pytest`  
 **Duração Estimada:** 30 minutos (20 min Missão + 10 min Masterclass)
 
 ---
@@ -17,7 +17,7 @@ Neste laboratório, você resolverá dois problemas clássicos na camada de bord
 Ao final deste laboratório, você será capaz de:
 1. Construir um endpoint agregador **BFF** (`GET /mobile-home`) com fan-out assíncrono paralelo via `httpx.AsyncClient` (`ASGITransport`) e `asyncio.gather`.
 2. Configurar **Rate Limiting** por IP (`5/second`) com `slowapi`, retornando HTTP `429 Too Many Requests` ao detectar rajadas de acesso.
-3. Validar contratos HTTP e proteção de borda com **`pytest`** (`TestClient`) e **`ruff`**.
+3. Validar contratos HTTP e proteção de borda com **`pytest`** (`TestClient`).
 
 **Critério de Sucesso:** Executar `pytest test_gateway.py -v` e obter **100% de sucesso (4 passed)** com `/mobile-home` retornando `200` e `/prices/list` bloqueando bots com `429`.
 
@@ -123,13 +123,12 @@ async def bff_mobile_home() -> dict[str, object]:
 
 ---
 
-### Passo 4: Validação Final (Estado *Green* & Linter)
+### Passo 4: Validação Final (Estado *Green*)
 
-Execute os testes e o linter:
+Execute os testes:
 
 ```bash
 pytest test_gateway.py -v
-ruff check .
 ```
 
 #### Saída Esperada no Terminal:
@@ -140,7 +139,6 @@ test_gateway.py::test_mobile_home_success PASSED                         [ 75%]
 test_gateway.py::test_rate_limit_blocking PASSED                         [100%]
 
 4 passed in 0.45s
-All checks passed!
 ```
 
 *(Opcional: para testar ao vivo no navegador, execute `uvicorn gateway:app --reload` e acesse `http://localhost:8000/docs`.)*
