@@ -1,52 +1,85 @@
-import pytest
 import time
+
+import pytest
+import requests
 import responses
-from pytest_bdd import scenario, given, when, then, parsers
 from checkout_service import CheckoutService
+from pytest_bdd import given, parsers, scenario, then, when
+from tenacity import RetryError
+
+SIMULATED_SERVER_LATENCY_SECONDS = 2.0
+
 
 @responses.activate
-@scenario('resiliencia.feature', 'O Anti-Fraude está instável e deve falhar rápido')
-def test_resiliencia_antifraude():
+@scenario(
+    "resilience.feature",
+    "Anti-Fraud service is unstable and must fail fast",
+)
+def test_antifraud_resilience() -> None:
     pass
 
-@pytest.fixture
-def checkout():
-    return CheckoutService(antifraude_url="http://api-antifraude/v1/validar")
 
-@given('que o serviço de Anti-Fraude está com latência de 10s')
-def setup_antifraude_lento():
-    def request_callback(request):
-        # Simula o lag real na rede que causará a falha no teste original
-        time.sleep(2.0) 
+@pytest.fixture
+def checkout() -> CheckoutService:
+    return CheckoutService(antifraud_url="http://api-antifraud/v1/validate")
+
+
+@given("the Anti-Fraud service is experiencing 10s latency")
+def setup_slow_antifraud() -> None:
+    def request_callback(
+        request: requests.PreparedRequest,
+    ) -> tuple[int, dict[str, str], str]:
+        # Respect the caller's requests timeout budget when simulating network lag
+        req_kwargs = getattr(request, "req_kwargs", {})
+        timeout = req_kwargs.get("timeout")
+        if (
+            timeout is not None
+            and float(timeout) < SIMULATED_SERVER_LATENCY_SECONDS
+        ):
+            time.sleep(float(timeout))
+            msg = f"Anti-Fraud service exceeded timeout ({timeout}s)"
+            raise requests.exceptions.ReadTimeout(msg)
+
+        time.sleep(SIMULATED_SERVER_LATENCY_SECONDS)
         return (200, {}, '{"status": "OK"}')
 
     responses.add_callback(
         responses.GET,
-        "http://api-antifraude/v1/validar",
+        "http://api-antifraud/v1/validate",
         callback=request_callback,
-        content_type='application/json',
+        content_type="application/json",
     )
 
-@when(parsers.parse('eu tento processar um pagamento de "{valor}"'), target_fixture="resultado")
-def processar_pagamento(checkout, valor):
+
+@when(
+    parsers.parse('I attempt to process a payment of "{amount}"'),
+    target_fixture="result",
+)
+def attempt_payment(
+    checkout: CheckoutService,
+    amount: str,
+) -> dict[str, object]:
     start_time = time.time()
     try:
-        res = checkout.processar_pagamento({"valor": valor})
+        res = checkout.process_payment({"amount": amount})
         duration = time.time() - start_time
         return {"response": res, "duration": duration}
-    except Exception as e:
+    except (requests.RequestException, RetryError) as exc:
         duration = time.time() - start_time
-        return {"error": str(e), "duration": duration}
+        return {"error": str(exc), "duration": duration}
 
-@then(parsers.parse('o sistema deve responder em menos de {limite:f}s'))
-def validar_tempo_resposta(resultado, limite):
-    assert resultado["duration"] < limite, f"Sistema muito lento: {resultado['duration']}s"
 
-@then(parsers.parse('deve retornar o status "{status}"'))
-def validar_status(resultado, status):
-    if "error" in resultado:
-        pytest.fail(f"Erro inesperado: {resultado['error']}")
-    
-    # Se o aluno não implementar o fallback, o status vindo do mock será "OK"
-    # O teste espera "ANALISE_MANUAL" (que é o resultado do Fallback do Circuit Breaker)
-    assert resultado["response"]["status"] == status
+@then(parsers.parse("the system should respond in less than {limit:f}s"))
+def validate_response_time(result: dict[str, object], limit: float) -> None:
+    duration = float(result["duration"])  # type: ignore[arg-type]
+    assert duration < limit, f"System too slow: {duration:.3f}s"
+
+
+@then(parsers.parse('it should return status "{expected_status}"'))
+def validate_status(result: dict[str, object], expected_status: str) -> None:
+    if "error" in result:
+        pytest.fail(f"Unexpected error: {result['error']}")
+
+    response = result["response"]
+    assert isinstance(response, dict)
+    assert response["status"] == expected_status
