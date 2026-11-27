@@ -123,7 +123,7 @@ This reference suite incorporates critical engineering safeguards validated duri
 
 ## 🎓 Academic Validation & Field Hardening
 
-This framework and interactive lab suite were architected, refined, and battle-tested by **Rafael Matsuyama** for the **Engineering Software Development (10AOJR)** curriculum in the **Executive MBA in Software Engineering at FIAP** (São Paulo, Brazil).
+This framework and interactive lab suite were architected, refined, and battle-tested by **Rafael Matsuyama** for the **Engineering Software Development (AOJ)** curriculum in the **Executive MBA in Software Engineering at FIAP** (São Paulo, Brazil).
 
 Engineers, tech leads, and software architects across enterprise cohorts have executed and stress-tested these labs, iterating on failure modes, edge protection, and test-driven refactoring workflows grounded in real-world distributed systems.
 
