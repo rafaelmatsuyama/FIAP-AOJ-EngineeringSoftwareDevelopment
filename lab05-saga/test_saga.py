@@ -1,32 +1,53 @@
 import pytest
-from pytest_bdd import scenario, given, when, then, parsers
-from saga_service import OrquestradorSaga
+from pytest_bdd import given, parsers, scenario, then, when
+from saga_service import InventoryUnavailableError, SagaOrchestrator
 
-@scenario('saga.feature', 'Falha no estoque deve disparar estorno do pagamento')
-def test_compensacao_saga():
+
+@scenario(
+    "saga.feature",
+    "Inventory failure must trigger payment refund",
+)
+def test_saga_compensation() -> None:
     pass
 
+
 @pytest.fixture
-def orquestrador():
-    return OrquestradorSaga()
+def orchestrator() -> SagaOrchestrator:
+    return SagaOrchestrator()
 
-@given('que o cliente deseja realizar um pedido de valor "100.00"', target_fixture="dados_pedido")
-def setup_pedido():
-    return {"pedido_id": "ORD-123", "valor": 100.00, "produto_id": "PROD-99"}
 
-@when('o orquestrador tenta processar o pedido completo', target_fixture="resultado")
-def processar_pedido(orquestrador, dados_pedido):
+@given(
+    'a customer wants to place an order of amount "100.00"',
+    target_fixture="order_data",
+)
+def setup_order() -> dict[str, str | float]:
+    return {"order_id": "ORD-123", "amount": 100.00, "product_id": "PROD-99"}
+
+
+@when(
+    "the orchestrator attempts to process the full order",
+    target_fixture="result",
+)
+def process_order(
+    orchestrator: SagaOrchestrator,
+    order_data: dict[str, str | float],
+) -> dict[str, str]:
     try:
-        res = orquestrador.processar_pedido_completo(
-            dados_pedido["pedido_id"], 
-            dados_pedido["valor"], 
-            dados_pedido["produto_id"]
+        return orchestrator.process_full_order(
+            str(order_data["order_id"]),
+            float(order_data["amount"]),
+            str(order_data["product_id"]),
         )
-        return res
-    except Exception as e:
-        # Se o aluno não capturou o erro, o teste recebe a exceção
-        return {"status": "ERRO_NAO_TRATADO", "msg": str(e)}
+    except InventoryUnavailableError as exc:
+        # Unhandled failure leaves payment charged without compensation
+        return {"status": "UNHANDLED_ERROR", "message": str(exc)}
 
-@then(parsers.parse('o status final deve ser "{status_esperado}"'))
-def validar_status_final(resultado, status_esperado):
-    assert resultado["status"] == status_esperado, f"Esperava {status_esperado} mas obteve {resultado['status']}"
+
+@then(parsers.parse('the final status should be "{expected_status}"'))
+def validate_final_status(
+    result: dict[str, str],
+    expected_status: str,
+) -> None:
+    assert result["status"] == expected_status, (
+        f"Expected {expected_status} but got {result['status']}"
+    )

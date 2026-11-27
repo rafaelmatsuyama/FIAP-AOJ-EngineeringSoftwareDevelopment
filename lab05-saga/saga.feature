@@ -1,6 +1,6 @@
-Feature: Consistencia Eventual com SAGA
+Feature: Eventual Consistency with SAGA
 
-  Scenario: Falha no estoque deve disparar estorno do pagamento
-    Given que o cliente deseja realizar um pedido de valor "100.00"
-    When o orquestrador tenta processar o pedido completo
-    Then o status final deve ser "CANCELADO_COM_ESTORNO"
+  Scenario: Inventory failure must trigger payment refund
+    Given a customer wants to place an order of amount "100.00"
+    When the orchestrator attempts to process the full order
+    Then the final status should be "CANCELLED_WITH_REFUND"

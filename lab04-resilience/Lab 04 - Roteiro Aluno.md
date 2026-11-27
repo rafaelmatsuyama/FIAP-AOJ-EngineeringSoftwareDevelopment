@@ -39,7 +39,7 @@ Ao final deste laboratório, você será capaz de:
 
 1. Abra o terminal integrado (`Ctrl + ~` ou `Ctrl + J`) e navegue até a pasta do Lab 04:
    ```bash
-   cd lab04-resiliencia
+   cd lab04-resilience
    ```
 2. Execute a suíte BDD inicial e observe o travamento simulado:
    ```bash

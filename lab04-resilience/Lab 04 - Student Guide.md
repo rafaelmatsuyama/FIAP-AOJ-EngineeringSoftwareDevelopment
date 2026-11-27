@@ -39,7 +39,7 @@ By the end of this lab, you will be able to:
 
 1. Open the integrated terminal (`Ctrl + ~` or `Ctrl + J`) and navigate to the Lab 04 folder:
    ```bash
-   cd lab04-resiliencia
+   cd lab04-resilience
    ```
 2. Run the initial BDD suite and observe the simulated freeze:
    ```bash
