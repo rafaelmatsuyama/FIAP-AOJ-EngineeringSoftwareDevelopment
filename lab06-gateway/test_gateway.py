@@ -1,38 +1,43 @@
-import pytest
 from fastapi.testclient import TestClient
 from gateway import app
 
 client = TestClient(app)
 
-def test_mobile_home_aggregation_missing():
-    """ESTADO INICIAL: O endpoint ainda não existe"""
+
+def test_users_me_endpoint_available() -> None:
+    """Baseline contract: internal user service must respond with 200."""
+    response = client.get("/users/me")
+    assert response.status_code == 200
+    assert response.json()["tier"] == "Premium"
+
+
+def test_recent_orders_endpoint_available() -> None:
+    """Baseline contract: internal orders service must respond with 200."""
+    response = client.get("/orders/recent")
+    assert response.status_code == 200
+    assert len(response.json()["items"]) == 2
+
+
+# --- MISSION TESTS (Fail until BFF and Rate Limit are implemented) ---
+
+
+def test_mobile_home_success() -> None:
+    """Mission 1: BFF /mobile-home must aggregate user and orders (200)."""
     response = client.get("/mobile-home")
-    assert response.status_code == 404, "O endpoint /mobile-home já existe? Deveria ser criado pelo aluno."
+    assert response.status_code == 200, (
+        "ERROR: /mobile-home still returns 404 or an error."
+    )
 
-def test_rate_limit_not_implemented():
-    """ESTADO INICIAL: O Bot consegue acessar tudo"""
-    for _ in range(10):
-        response = client.get("/precos/lista")
-        assert response.status_code == 200
-    print("\n[ALERTA] Bot conseguiu acessar 10x sem bloqueio!")
-
-# --- TESTES DE MISSÃO (Vão falhar até o aluno implementar) ---
-
-def test_mobile_home_success():
-    """MISSÃO: O aluno deve implementar o BFF e retornar 200"""
-    response = client.get("/mobile-home")
-    assert response.status_code == 200, "ERRO: O endpoint /mobile-home ainda retorna 404 ou erro."
-    
     data = response.json()
-    assert "usuario" in data, "Faltando dados do usuário no BFF"
-    assert "pedidos" in data, "Faltando dados de pedidos no BFF"
-    assert len(data["pedidos"]) == 2
+    assert "user" in data, "Missing user payload in BFF response"
+    assert "orders" in data, "Missing orders payload in BFF response"
+    assert len(data["orders"]) == 2
 
-def test_rate_limit_blocking():
-    """MISSÃO: O aluno deve configurar o Rate Limit para retornar 429"""
-    status_codes = []
-    for _ in range(10):
-        status_codes.append(client.get("/precos/lista").status_code)
-    
-    # Após a implementação, esperamos que o status 429 apareça na lista
-    assert 429 in status_codes, f"ERRO: O Gateway não bloqueou o Bot. Status recebidos: {status_codes}"
+
+def test_rate_limit_blocking() -> None:
+    """Mission 2: Rate limiter must block excessive /prices/list requests (429)."""
+    status_codes = [client.get("/prices/list").status_code for _ in range(10)]
+
+    assert 429 in status_codes, (
+        f"ERROR: Gateway did not block the bot. Received: {status_codes}"
+    )
