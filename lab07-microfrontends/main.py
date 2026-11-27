@@ -1,36 +1,60 @@
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 import time
+from pathlib import Path
 
-app = FastAPI()
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-# MOCKS DE MICROSERVIÇOS INTERNOS
-@app.get("/api/v1/catalogo")
-async def get_catalogo():
-    return {"produtos": [
-        {"id": 1, "nome": "Sabre de Luz", "preco": 1500.0},
-        {"id": 2, "nome": "Capa da Invisibilidade", "preco": 3000.0}
-    ]}
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
-@app.get("/api/v1/estoque/{produto_id}")
-async def get_estoque(produto_id: int):
-    # Simulando um microserviço de estoque
-    return {"id": produto_id, "disponivel": True, "entrega": "2 dias"}
+app = FastAPI(title="ESD Micro Frontends & BFF Lab")
 
-# --- MISSÃO BFF: O aluno deve consolidar Catalogo + Estoque aqui ---
-@app.get("/api/bff/home")
-async def bff_home():
+
+# Internal microservice mocks
+@app.get("/api/v1/catalog")
+async def get_catalog() -> dict[str, list[dict[str, int | str | float]]]:
+    """Return the product catalog from the catalog microservice."""
     return {
-        "vitrine": [
-            {"id": 1, "nome": "Sabre de Luz", "preco": 1500.0, "estoque": "Disponível"},
-            {"id": 2, "nome": "Capa da Invisibilidade", "preco": 3000.0, "estoque": "Disponível"}
-        ],
-        "timestamp": time.time()
+        "products": [
+            {"id": 1, "name": "Lightsaber", "price": 1500.0},
+            {"id": 2, "name": "Invisibility Cloak", "price": 3000.0},
+        ]
     }
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/api/v1/inventory/{product_id}")
+async def get_inventory(product_id: int) -> dict[str, int | bool | str]:
+    """Return stock availability for a given product ID."""
+    return {"id": product_id, "available": True, "delivery": "2 days"}
+
+
+# --- BFF ENDPOINT: Consolidated catalog + stock for the frontend ---
+@app.get("/api/bff/home")
+async def bff_home() -> dict[str, object]:
+    """Aggregate catalog and stock status into a single showcase payload."""
+    return {
+        "showcase": [
+            {
+                "id": 1,
+                "name": "Lightsaber",
+                "price": 1500.0,
+                "stock": "Available",
+            },
+            {
+                "id": 2,
+                "name": "Invisibility Cloak",
+                "price": 3000.0,
+                "stock": "Available",
+            },
+        ],
+        "timestamp": time.time(),
+    }
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
 
 @app.get("/")
-async def read_index():
-    return FileResponse('static/index.html')
+async def read_index() -> FileResponse:
+    """Serve the Micro Frontends shell HTML page."""
+    return FileResponse(STATIC_DIR / "index.html")
